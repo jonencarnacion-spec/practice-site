@@ -1,0 +1,20 @@
+name: Agent trial
+on: workflow_dispatch
+
+permissions: {}
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v3
+        id: agent
+        with:
+          client-id: ${{ vars.AGENT_CLIENT_ID }}
+          private-key: ${{ secrets.AGENT_APP_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - run: gh api /installation/repositories --jq '.repositories[].full_name'
+        env:
+          GH_TOKEN: ${{ steps.agent.outputs.token }}
